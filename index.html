@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zhihao's Universe</title>
-  <link rel="preload" as="image" href="supp/background-dark.jpg" />
+  <link rel="preload" as="image" href="assets/pics/background-dark.jpg" />
   <style>
     /* Global font style */
     body {
@@ -55,9 +55,11 @@
     /* Full-width hero image */
     .hero-image {
       position: relative;
-      background-image: url('supp/background.jpg');
-      background-size: cover;
-      background-position: center;
+      background-color: #f9f9f9;
+      background-image: linear-gradient(to bottom, rgba(249, 249, 249, 0) 48%, #f9f9f9 100%), url('assets/pics/background.jpg');
+      background-size: 100% 100%, cover;
+      background-position: center, center;
+      background-repeat: no-repeat;
       height: 500px;
       width: 100%;
       overflow: hidden;
@@ -66,7 +68,11 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: url('supp/background-dark.jpg') center / cover;
+      background-color: #333;
+      background-image: linear-gradient(to bottom, rgba(51, 51, 51, 0) 48%, #333 100%), url('assets/pics/background-dark.jpg');
+      background-size: 100% 100%, cover;
+      background-position: center, center;
+      background-repeat: no-repeat;
       opacity: 0;
       transition: opacity 0.45s ease-in-out;
       pointer-events: none;
@@ -77,7 +83,7 @@
       left: 50%;
       transform: translateX(-50%);
       text-align: center;
-      color: #828282;
+      color: #4f4f4f;
       font-size: 0.9em;
       padding: 1em;
       max-width: 600px;
@@ -99,17 +105,143 @@
       font-size: 1em;
       line-height: 1.6;
     }
+    .right-intro {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1em;
+    }
+    .left-intro {
+      box-sizing: border-box;
+      padding: 1.4em;
+      border: 1px solid #dfd8ca;
+      border-radius: 12px;
+      background: #f2eee6;
+    }
+    [data-reveal] {
+      position: relative;
+      cursor: pointer;
+    }
+    .panel-content {
+      transition: opacity 0.45s ease;
+    }
+    [data-reveal]:not(.is-revealed) .panel-content {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .panel-hint {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #666;
+      font-size: 0.85em;
+      letter-spacing: 0.04em;
+      transition: opacity 0.3s ease;
+    }
+    [data-reveal].is-revealed .panel-hint {
+      visibility: hidden;
+      opacity: 0;
+    }
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1em;
+      width: 100%;
+      height: 100%;
+    }
+    .mood-widget {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 1.4em;
+      border: 1px solid #dedede;
+      border-radius: 12px;
+      color: #555;
+      background: #e6efe8;
+    }
+    .mood-title {
+      margin: 0 0 0.9em;
+      color: #8a847b;
+      font-size: 1em;
+      font-weight: normal;
+    }
+    .mood-options {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55em;
+    }
+    .mood-option {
+      cursor: pointer;
+      border: 1px solid #c8c8c8;
+      border-radius: 999px;
+      background: transparent;
+      color: inherit;
+      padding: 0.35em 0.75em;
+      font-size: 0.85em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .mood-option:hover,
+    .mood-option[aria-pressed="true"] {
+      background: #555;
+      color: #fff;
+    }
+    .mood-message {
+      margin: 1em 0 0;
+      color: #777;
+      font-size: 0.9em;
+      line-height: 1.5;
+    }
+    .mood-custom {
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 0.8em;
+      padding: 0.4em 0.6em;
+      border: 1px solid #aaa;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 0.85em;
+    }
+    .mood-actions {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      align-items: baseline;
+      column-gap: 1em;
+      margin-top: 1em;
+    }
+    .mood-action {
+      border: 0;
+      background: none;
+      padding: 0.55em 0;
+      font: inherit;
+      font-size: 0.85em;
+      line-height: 1.4;
+      text-align: left;
+      text-wrap: balance;
+      color: #564569;
+      cursor: pointer;
+      text-decoration: none;
+      text-underline-offset: 0.25em;
+    }
+    .mood-action:is(:hover, :focus-visible) { text-decoration: underline; }
+    .mood-action:disabled { opacity: 0.55; cursor: wait; }
+    body.dark-mode .mood-action { color: #e1c7ff; }
+    .mood-status { grid-column: 1 / -1; margin: 0; font-size: 0.8em; }
+    .mood-status:empty { display: none; }
+    body.dark-mode .mood-custom {
+      border-color: #b56cff;
+    }
 
     /* Music section */
     .music-section {
-      padding: 0 2em 2em;
+      box-sizing: border-box;
+      padding: 1.4em;
       text-align: center;
-    }
-    .music-section h2 {
-      margin: 0;
-      font-size: 1.1em;
-      font-weight: normal;
-      color: #555;
+      border: 1px solid #dedede;
+      border-radius: 12px;
+      background: #f0e5dc;
     }
     .music-section p {
       max-width: 540px;
@@ -118,12 +250,21 @@
       font-size: 0.9em;
     }
     .music-player {
-      display: block;
-      width: min(100%, 540px);
-      height: 152px;
-      margin: 0 auto;
-      border: 0;
-      border-radius: 12px;
+      display: none;
+    }
+    .music-toggle {
+      cursor: pointer;
+      border: 1px solid #c8c8c8;
+      border-radius: 999px;
+      background: transparent;
+      color: #555;
+      padding: 0.45em 1em;
+      font-size: 0.85em;
+      transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    }
+    .music-toggle:hover {
+      background: #eee;
+      transform: translateY(-1px);
     }
 
     @keyframes fadeIn {
@@ -139,13 +280,19 @@
     }
 
     /* FIND ME */
-    .footer-section {
-      display: flex;
-      justify-content: center; /* center the Find Me section */
-      padding: 2em;
-      background: #f9f9f9; /* optional light background */
-      margin-top: 2em; /* space before footer */
-      transition: background-color 1s, color 1s;
+    .find-me-card {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      padding: 1.4em;
+      border: 1px solid #dedede;
+      border-radius: 12px;
+      background: #e7ebf2;
+      transition: border-color 1s, color 1s;
+    }
+    .right-stack .music-section,
+    .right-stack .find-me-card {
+      flex: 1;
     }
     .find-me {
       text-align: center;   /* center everything inside */
@@ -155,20 +302,11 @@
       align-items: center;
       justify-content: center;
       /*position: relative;*/
-      margin: 2em auto;
+      margin: 0 auto 1em;
       color: #797979;
       font-size: 0.9em;
       text-transform: uppercase;
       letter-spacing: 1px;
-    }
-    .line-with-text::before,
-    .line-with-text::after {
-      content: "";
-      flex: none;
-      width: 100px;
-      height: 1px;
-      background-color: #ccc;
-      margin: 0 0.5em;
     }
     /* Social icons */
     .social-icons {
@@ -213,41 +351,165 @@
     }
     /* Dark mode styles */
     body.dark-mode {
-      background-color: #333;
-      color: #ffffff;
+      background-color: #080b18;
+      color: #e8f7ff;
     }
     body.dark-mode .navbar {
-      background-color: #333;
+      background-color: #080b18;
     }
     body.dark-mode .navbar a {
-      color: #ffffff;
+      color: #cdbdff;
     }
     body.dark-mode .navbar a:hover {
-      color: #949494;
+      color: #00f5d4;
     }
     body.dark-mode #language-toggle {
-      color: #ffffff;
+      color: #cdbdff;
     }
     body.dark-mode #language-toggle:hover {
-      color: #949494;
+      color: #00f5d4;
+    }
+    body.dark-mode .hero-image::after {
+      background-color: #080b18;
+      background-image: linear-gradient(to bottom, rgba(8, 11, 24, 0) 48%, #080b18 100%), url('assets/pics/background-dark.jpg');
     }
     body.dark-mode .hero-image::after {
       opacity: 1;
     }
     body.dark-mode .hero-text {
-      color: #d9d9d9; /* white in dark mode */
+      color: #84f7ff;
     }
-    body.dark-mode .footer-section {
-      background: #333;
-      color: #ddd;
+    body.dark-mode .find-me-card {
+      border-color: #ff4dc4;
+      color: #ffe6f8;
+      background: #22102f;
+      box-shadow: 0 0 16px rgba(255, 77, 196, 0.18);
     }
-    body.dark-mode .music-section h2 {
-      color: #eee;
+    body.dark-mode .find-me-card .line-with-text {
+      color: #ff9edb;
     }
     body.dark-mode .music-section p {
-      color: #c8c8c8;
+      color: #b7ecf3;
+    }
+    body.dark-mode .music-section {
+      border-color: #00f5d4;
+      background: #061f2e;
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.16);
+    }
+    body.dark-mode .music-toggle {
+      border-color: #00f5d4;
+      color: #00f5d4;
+    }
+    body.dark-mode .music-toggle:hover {
+      background: #00f5d4;
+      color: #061f2e;
+    }
+    body.dark-mode .mood-widget {
+      border-color: #b56cff;
+      color: #f3e9ff;
+      background: #1a1030;
+      box-shadow: 0 0 16px rgba(181, 108, 255, 0.18);
+    }
+    body.dark-mode .mood-option {
+      border-color: #b56cff;
+    }
+    body.dark-mode .mood-option:hover,
+    body.dark-mode .mood-option[aria-pressed="true"] {
+      background: #b56cff;
+      color: #10051e;
+    }
+    body.dark-mode .mood-message {
+      color: #e1c7ff;
+    }
+    body.dark-mode .left-intro {
+      border-color: #4db7ff;
+      background: #101a35;
+      box-shadow: 0 0 16px rgba(77, 183, 255, 0.16);
+    }
+    body.dark-mode .greeting {
+      color: #84f7ff;
+    }
+    body.dark-mode .panel-hint {
+      color: #84f7ff;
+    }
+    body.dark-mode .mood-title {
+      color: #b56cff;
+    }
+    /* Open, journal-like panels */
+    .left-intro, .mood-widget, .music-section, .find-me-card {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .left-intro::before, .mood-widget::before,
+    .music-section::before, .find-me-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 20px;
+      height: 20px;
+      border-top: 1px solid #b7afa2;
+      border-left: 1px solid #b7afa2;
+      pointer-events: none;
+    }
+    body.dark-mode .left-intro::before { border-color: #4db7ff; }
+    body.dark-mode .mood-widget::before { border-color: #b56cff; }
+    body.dark-mode .music-section::before { border-color: #00f5d4; }
+    body.dark-mode .find-me-card::before { border-color: #ff4dc4; }
+    body.dark-mode .left-intro, body.dark-mode .mood-widget,
+    body.dark-mode .music-section, body.dark-mode .find-me-card {
+      background: transparent;
+      box-shadow: none;
+    }
+    [data-reveal]:not(.is-revealed):hover .panel-hint {
+      color: #343434;
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+    body.dark-mode [data-reveal]:not(.is-revealed):hover .panel-hint {
+      color: #ff79d1;
+    }
+    .mood-widget { transition: background-color 0.35s ease; }
+    .mood-widget[data-selected-mood="groovy"] { background-color: #f9e2dc; }
+    .mood-widget[data-selected-mood="curious"] { background-color: #e0ebf6; }
+    .mood-widget[data-selected-mood="peaceful"] { background-color: #e1eee4; }
+    .mood-widget[data-selected-mood="inspired"] { background-color: #eee4f5; }
+    .mood-widget[data-selected-mood="other"] { background-color: #f3ebda; }
+    body.dark-mode .mood-widget[data-selected-mood="groovy"] { background-color: #41252b; }
+    body.dark-mode .mood-widget[data-selected-mood="curious"] { background-color: #172d44; }
+    body.dark-mode .mood-widget[data-selected-mood="peaceful"] { background-color: #1b392e; }
+    body.dark-mode .mood-widget[data-selected-mood="inspired"] { background-color: #342047; }
+    body.dark-mode .mood-widget[data-selected-mood="other"] { background-color: #3d3423; }
+    @media (max-width: 700px) {
+      .intro-section {
+        flex-direction: column;
+      }
+      .mood-widget {
+        width: 100%;
+      }
+      .find-me-card {
+        width: 100%;
+      }
+      .right-stack {
+        width: 100%;
+      }
+      .right-intro {
+        grid-template-columns: 1fr;
+      }
     }
   
+    .site-footer {
+      padding: 1em 1em 2em;
+      text-align: center;
+      font-size: 0.8em;
+      color: #666;
+    }
+    .site-footer a {
+      color: inherit;
+      text-underline-offset: 0.2em;
+    }
+    body.dark-mode .site-footer { color: #b6b9cc; }
   </style>
 </head>
 
@@ -264,7 +526,7 @@
     </div>
     <button id="language-toggle" type="button" aria-label="Switch to Chinese">中文</button>
     <button id="dark-mode-toggle">
-      <img id="dark-mode-icon" src="supp/moon.png" alt="Dark Mode" width="20">
+      <img id="dark-mode-icon" src="assets/pics/moon.png" alt="Dark Mode" width="20">
     </button>
   </nav>
 
@@ -277,48 +539,81 @@
 
   <!-- Intro Section -->
   <header class="intro-section">
-    <div class="intro left-intro">
-      <p><span class="greeting">Hi</span> there, I’m Zhihao. This is a small corner where I share what I’m noticing, thinking about, and learning along the way. I’m still finding my way through life—exploring the questions that draw me in, the people I meet, and the world around me.</p>
+    <div class="intro left-intro" data-reveal role="button" tabindex="0" aria-expanded="false">
+      <span class="panel-hint" data-hint="about">A little about me</span>
+      <div class="panel-content">
+        <p><span class="greeting">Hi</span> there, I’m Zhihao. This is a small corner where I share what I’m noticing, thinking about, and learning along the way. I’m still finding my way through life—exploring the questions that draw me in, the people I meet, and the world around me.</p>
+        <p>Through ideas, images, and everyday moments, I hope to understand myself a little better and remain curious about the world. I hope you, too, find your own truth.</p>
+      </div>
     </div>
     <div class="intro right-intro">
-      <p>Through ideas, images, and everyday moments, I hope to understand myself a little better and remain curious about the world. I hope you, too, find your own truth.</p>
+      <section class="mood-widget" data-reveal role="button" tabindex="0" aria-expanded="false" aria-labelledby="mood-title">
+        <span class="panel-hint" data-hint="mood">Today’s mood</span>
+        <div class="panel-content">
+          <p id="mood-title" class="mood-title">Today I’m feeling…</p>
+          <div class="mood-options">
+            <button class="mood-option" type="button" data-mood="groovy" aria-pressed="false">Groovy</button>
+            <button class="mood-option" type="button" data-mood="curious" aria-pressed="false">Curious</button>
+            <button class="mood-option" type="button" data-mood="peaceful" aria-pressed="false">Peaceful</button>
+            <button class="mood-option" type="button" data-mood="inspired" aria-pressed="false">Inspired</button>
+            <input id="mood-custom" class="mood-custom" type="text" maxlength="100" placeholder="Other…" aria-label="Write your own mood">
+          </div>
+          <div class="mood-actions">
+            <button id="mood-submit" class="mood-action" type="button">Share my mood</button>
+            <a id="mood-calendar-link" class="mood-action" href="mood-calendar.html">
+              <span id="mood-calendar-label">Explore mood calendar</span>&nbsp;<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.12em">
+                <path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 10 14"/>
+              </svg>
+            </a>
+            <p id="mood-status" class="mood-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <div class="right-stack">
+        <section class="music-section" data-reveal role="button" tabindex="0" aria-expanded="false" aria-label="Music player">
+          <span class="panel-hint" data-hint="music">Listen a while</span>
+          <div class="panel-content">
+            <p id="music-description">A quiet piece to accompany your visit.</p>
+            <audio
+              id="music-player"
+              class="music-player"
+              preload="metadata"
+              title="Background music">
+              <source src="assets/music/sub_clair-documentary-background-646930.mp3" type="audio/mpeg">
+              Your browser does not support audio playback.
+            </audio>
+            <button id="music-toggle" class="music-toggle" type="button" aria-label="Play music">♪ Play music</button>
+          </div>
+        </section>
+        <section id="find-me-card" class="find-me-card" data-reveal role="button" tabindex="0" aria-expanded="false" aria-label="Find me">
+          <span class="panel-hint" data-hint="contact">Stay in touch</span>
+          <div class="panel-content">
+            <div class="find-me">
+              <div class="line-with-text">find me</div>
+              <div class="social-icons">
+                <a href="https://github.com/zhh-yao" target="_blank">
+                  <img src="assets/pics/github.svg" alt="GitHub">
+                </a>
+                <a href="mailto:zhhyao823917@gmail.com">
+                  <img src="assets/pics/gmail.svg" alt="Email">
+                </a>
+                <a href="https://www.linkedin.com/in/zhihao-yao-6b478b273/" target="_blank" rel="noopener noreferrer">
+                  <img src="https://img.icons8.com/?size=100&amp;id=42823&amp;format=png" alt="LinkedIn" title="LinkedIn icon by Icons8">
+                </a>
+                <a href="assets/pics/wechat_qr.jpg" target="_blank" rel="noopener noreferrer">
+                  <img src="assets/pics/wechat.svg" alt="Wechat">
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   </header>
 
-  <!-- Music Section -->
-  <section class="music-section" aria-labelledby="music-title">
-    <h2 id="music-title">A little music for the journey</h2>
-    <p id="music-description">Three fingerstyle pieces by Masaaki Kishibe: Dandelion, Drifting Clouds, and Hana.</p>
-    <iframe
-      id="music-player"
-      class="music-player"
-      src="https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO2Ij4Fq?utm_source=generator"
-      title="Masaaki Kishibe on Spotify"
-      loading="lazy"
-      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
-    </iframe>
-  </section>
-
-  <!-- FIND-ME Section -->
-  <div class="footer-section">
-    <div class="find-me">
-      <div class="line-with-text">find me</div>
-      <div class="social-icons">
-        <a href="https://github.com/zhh-yao" target="_blank">
-          <img src="supp/github.svg" alt="GitHub">
-        </a>
-        <a href="mailto:zhhyao823917@gmail.com">
-          <img src="supp/gmail.svg" alt="Email">
-        </a>
-        <a href="https://www.instagram.com/yyyyzhihao/" target="_blank">
-          <img src="supp/instagram.svg" alt="Instagram">
-        </a>
-        <a href="supp/wechat_qr.jpg" target="_blank" rel="noopener noreferrer">
-          <img src="supp/wechat.svg" alt="Wechat">
-        </a>
-      </div>
-    </div>
-  </div>
+  <footer class="site-footer">
+    © Zhihao Yao · <span id="codex-credit">Built with Codex</span> · <span id="icon-credit">Icons by</span> <a href="https://icons8.com/">Icons8</a>
+  </footer>
 
   <!-- Other Function Section -->
   <script>
@@ -345,10 +640,19 @@
     const greeting = document.querySelector('.greeting');
     const intros = document.querySelectorAll('.intro p');
     const findMe = document.querySelector('.line-with-text');
-    const musicTitle = document.getElementById('music-title');
+    const findMeCard = document.getElementById('find-me-card');
     const musicDescription = document.getElementById('music-description');
     const musicPlayer = document.getElementById('music-player');
+    const musicToggle = document.getElementById('music-toggle');
+    const musicSection = document.querySelector('.music-section');
+    const moodTitle = document.getElementById('mood-title');
+    const moodCustom = document.getElementById('mood-custom');
+    const moodSubmit = document.getElementById('mood-submit');
+    const moodStatus = document.getElementById('mood-status');
+    const moodButtons = document.querySelectorAll('.mood-option[data-mood]');
+    const revealPanels = document.querySelectorAll('[data-reveal]');
     let isChinese = false;
+    let selectedMood = null;
 
     const translations = {
       en: {
@@ -357,13 +661,40 @@
         introLeft: ' there, I’m Zhihao. This is a small corner where I share what I’m noticing, thinking about, and learning along the way. I’m still finding my way through life—exploring the questions that draw me in, the people I meet, and the world around me.',
         introRight: 'Through ideas, images, and everyday moments, I hope to understand myself a little better and remain curious about the world. I hope you, too, find your own truth.',
         findMe: 'find me',
+        codexCredit: 'Built with Codex',
+        iconCredit: 'Icons by',
+        panelHints: {
+          about: 'A little about me',
+          mood: 'Today’s mood',
+          music: 'Listen a while',
+          contact: 'Stay in touch'
+        },
         title: "Zhihao's Universe",
         darkMode: 'Dark Mode',
         lightMode: 'Light Mode',
-        social: ['GitHub', 'Email', 'Instagram', 'WeChat'],
-        musicTitle: 'A little music for the journey',
-        musicDescription: 'Three fingerstyle pieces by Masaaki Kishibe: Dandelion, Drifting Clouds, and Hana.',
-        musicPlayerTitle: 'Masaaki Kishibe on Spotify',
+        social: ['GitHub', 'Email', 'LinkedIn', 'WeChat'],
+        musicDescription: 'A quiet piece to accompany your visit.',
+        musicPlayerTitle: 'Background music',
+        musicCardLabel: 'Music player',
+        playMusic: '♪ Play music',
+        pauseMusic: '❚❚ Pause music',
+        playMusicLabel: 'Play music',
+        pauseMusicLabel: 'Pause music',
+        moodTitle: 'Today I’m feeling…',
+        moods: {
+          groovy: { label: 'Groovy', message: 'Moving through the day to my own rhythm.' },
+          curious: { label: 'Curious', message: 'Following the questions that keep returning.' },
+          peaceful: { label: 'Peaceful', message: 'Taking things slowly and noticing what is already here.' },
+          inspired: { label: 'Inspired', message: 'Collecting small sparks of possibility.' },
+          other: { label: 'Other', message: '' }
+        },
+        moodCustomLabel: 'Write your own mood',
+        moodCustomPlaceholder: 'Other…',
+        moodSubmit: 'Share my mood',
+        moodCalendar: 'Explore mood calendar',
+        moodMissing: 'Choose a mood and complete your own mood if needed.',
+        moodSaved: 'Thank you for sharing your mood.',
+        moodError: 'Could not save your mood. Please try again.',
         lightQuote: '“Look deep into nature, and then you will understand everything better.”',
         darkQuote: '"It is often in the darkest skies that we see the brightest stars."'
       },
@@ -373,13 +704,40 @@
         introLeft: '，我是志豪。欢迎来到这个分享我一路上的观察、思考与学习小小的角落。我仍在寻找自己的人生方向，探索那些吸引我的问题、有趣的人，以及身边的世界。',
         introRight: '透过经历、思考和记录，我尝试认识自己，认识世界，抵达生命的本质。愿你也能抵达属于自己的真相。',
         findMe: '联系我',
+        codexCredit: '与 Codex 共同打造',
+        iconCredit: '图标来源',
+        panelHints: {
+          about: '关于我',
+          mood: '今日心情',
+          music: '聆听片刻',
+          contact: '保持联系'
+        },
         title: '志豪的寰宇',
         darkMode: '深色模式',
         lightMode: '浅色模式',
-        social: ['GitHub', '邮箱', 'Instagram', '微信'],
-        musicTitle: '一路的小小乐声',
-        musicDescription: '岸部真明的三首指弹曲：Dandelion、Drifting Clouds 与 Hana。',
-        musicPlayerTitle: 'Spotify 上的岸部真明',
+        social: ['GitHub', '邮箱', 'LinkedIn', '微信'],
+        musicDescription: '一段安静的旋律，陪伴你的驻足。',
+        musicPlayerTitle: '背景音乐',
+        musicCardLabel: '音乐播放器',
+        playMusic: '♪ 播放音乐',
+        pauseMusic: '❚❚ 暂停音乐',
+        playMusicLabel: '播放音乐',
+        pauseMusicLabel: '暂停音乐',
+        moodTitle: '今天，我感到',
+        moods: {
+          groovy: { label: '惬意', message: '跟随自己的节奏，享受今天。' },
+          curious: { label: '好奇', message: '追随那些不断回到心中的问题。' },
+          peaceful: { label: '平和', message: '慢下来，感受眼前已有的一切。' },
+          inspired: { label: '灵感', message: '收集每一个微小的可能性。' },
+          other: { label: '其他', message: '' }
+        },
+        moodCustomLabel: '写下你的心情',
+        moodCustomPlaceholder: '其他……',
+        moodSubmit: '分享我的心情',
+        moodCalendar: '探索心情日历',
+        moodMissing: '请选择一种心情；如选择其他，请写下你的心情。',
+        moodSaved: '谢谢你分享心情。',
+        moodError: '保存失败，请再试一次。',
         lightQuote: '“仰观宇宙之大，俯察品类之盛”',
         darkQuote: '“夜色最浓处，星光最璀璨”'
       }
@@ -394,9 +752,17 @@
       intros[0].lastChild.textContent = language.introLeft;
       intros[1].textContent = language.introRight;
       findMe.textContent = language.findMe;
-      musicTitle.textContent = language.musicTitle;
+      document.getElementById('codex-credit').textContent = language.codexCredit;
+      document.getElementById('icon-credit').textContent = language.iconCredit;
+      findMeCard.setAttribute('aria-label', language.findMe);
+      document.querySelectorAll('.panel-hint').forEach(hint => {
+        hint.textContent = language.panelHints[hint.dataset.hint];
+      });
       musicDescription.textContent = language.musicDescription;
       musicPlayer.title = language.musicPlayerTitle;
+      musicSection.setAttribute('aria-label', language.musicCardLabel);
+      updateMusicToggle();
+      updateMoodWidget();
       document.querySelectorAll('.social-icons img').forEach((icon, index) => {
         icon.alt = language.social[index];
       });
@@ -411,10 +777,100 @@
       updateLanguage();
     });
 
+    function updateMusicToggle() {
+      const language = isChinese ? translations.zh : translations.en;
+      const isPlaying = !musicPlayer.paused;
+      musicToggle.textContent = isPlaying ? language.pauseMusic : language.playMusic;
+      musicToggle.setAttribute('aria-label', isPlaying ? language.pauseMusicLabel : language.playMusicLabel);
+    }
+
+    function updateMoodWidget() {
+      const language = isChinese ? translations.zh : translations.en;
+      moodTitle.textContent = language.moodTitle;
+      const moodWidget = document.querySelector('.mood-widget');
+      if (selectedMood) moodWidget.dataset.selectedMood = selectedMood;
+      else delete moodWidget.dataset.selectedMood;
+      moodButtons.forEach(button => {
+        const mood = button.dataset.mood;
+        button.textContent = language.moods[mood].label;
+        button.setAttribute('aria-pressed', String(mood === selectedMood));
+      });
+      moodCustom.placeholder = language.moodCustomPlaceholder;
+      moodCustom.setAttribute('aria-label', language.moodCustomLabel);
+      moodSubmit.textContent = language.moodSubmit;
+      document.getElementById('mood-calendar-label').textContent = language.moodCalendar;
+    }
+
+    moodButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        selectedMood = button.dataset.mood;
+        updateMoodWidget();
+      });
+    });
+
+    moodCustom.addEventListener('focus', () => {
+      selectedMood = 'other';
+      updateMoodWidget();
+    });
+
+    moodSubmit.addEventListener('click', async () => {
+      const language = isChinese ? translations.zh : translations.en;
+      const custom = moodCustom.value.trim();
+      if (!selectedMood || (selectedMood === 'other' && !custom)) {
+        moodStatus.textContent = language.moodMissing;
+        return;
+      }
+      moodSubmit.disabled = true;
+      moodStatus.textContent = '';
+      try {
+        const response = await fetch('https://bvdjchecrbsjhbnvisgc.supabase.co/rest/v1/mood_responses', {
+          method: 'POST',
+          headers: { apikey: 'sb_publishable_vJ7hm706JhCs4cmvZkW8dg_F9-fvUAm', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ mood: selectedMood, custom_mood: selectedMood === 'other' ? custom : null })
+        });
+        if (!response.ok) throw new Error('Submission failed');
+        moodStatus.textContent = language.moodSaved;
+        moodCustom.value = '';
+      } catch (error) {
+        moodStatus.textContent = language.moodError;
+      } finally {
+        moodSubmit.disabled = false;
+      }
+    });
+
+    function revealPanel(panel) {
+      if (panel.classList.contains('is-revealed')) return;
+      panel.classList.add('is-revealed');
+      panel.removeAttribute('role');
+      panel.removeAttribute('tabindex');
+      panel.removeAttribute('aria-expanded');
+    }
+
+    revealPanels.forEach(panel => {
+      panel.addEventListener('click', () => revealPanel(panel));
+      panel.addEventListener('keydown', event => {
+        if (event.target !== panel || panel.classList.contains('is-revealed')) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          revealPanel(panel);
+        }
+      });
+    });
+
+    musicToggle.addEventListener('click', () => {
+      if (musicPlayer.paused) {
+        musicPlayer.play().catch(() => {});
+      } else {
+        musicPlayer.pause();
+      }
+    });
+    musicPlayer.addEventListener('play', updateMusicToggle);
+    musicPlayer.addEventListener('pause', updateMusicToggle);
+
     darkModeToggle.addEventListener('click', () => {
       body.classList.toggle('dark-mode');
       const isDarkMode = body.classList.contains('dark-mode');
-      darkModeIcon.src = isDarkMode ? 'supp/sun.png' : 'supp/moon.png';
+      darkModeIcon.src = isDarkMode ? 'assets/pics/sun.png' : 'assets/pics/moon.png';
       const language = isChinese ? translations.zh : translations.en;
       darkModeIcon.alt = isDarkMode ? language.lightMode : language.darkMode;
       heroText.textContent = isDarkMode ? language.darkQuote : language.lightQuote;
