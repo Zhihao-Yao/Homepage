@@ -518,8 +518,7 @@
   <!-- Navigation Bar -->
   <nav class="navbar">
     <div class="nav-links">
-      <a href="index.html" class="active"> 🏠 </a>
-      <a href="me.html"> 👨🏻‍💻 Me</a>
+      <a href="index.html" class="active">🏠 Home</a>
       <a href="academic.html"> 📚 Academic</a>
       <a href="gallery.html"> 📷 Gallery</a>
       <a href="more.html"> 🚀 More</a>
@@ -560,7 +559,7 @@
           </div>
           <div class="mood-actions">
             <button id="mood-submit" class="mood-action" type="button">Share my mood</button>
-            <a id="mood-calendar-link" class="mood-action" href="mood-calendar.html">
+            <a id="mood-calendar-link" class="mood-action" href="mood-calendar.html" target="_blank" rel="noopener">
               <span id="mood-calendar-label">Explore mood calendar</span>&nbsp;<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.12em">
                 <path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 10 14"/>
               </svg>
@@ -651,12 +650,19 @@
     const moodStatus = document.getElementById('mood-status');
     const moodButtons = document.querySelectorAll('.mood-option[data-mood]');
     const revealPanels = document.querySelectorAll('[data-reveal]');
-    let isChinese = false;
+    const preferences = new URLSearchParams(location.search);
+    let isChinese = preferences.get('lang') === 'zh';
+    function updateNavUrls() {
+      const params = new URLSearchParams();
+      if (isChinese) params.set('lang', 'zh');
+      if (body.classList.contains('dark-mode')) params.set('theme', 'dark');
+      navLinks.forEach(link => { link.search = params.toString(); });
+    }
     let selectedMood = null;
 
     const translations = {
       en: {
-        nav: ['🏠', '👨🏻‍💻 Me', '📚 Academic', '📷 Gallery', '🚀 More'],
+        nav: ['🏠 Home', '📚 Academic', '📷 Gallery', '🚀 More'],
         greeting: 'Hi',
         introLeft: ' there, I’m Zhihao. This is a small corner where I share what I’m noticing, thinking about, and learning along the way. I’m still finding my way through life—exploring the questions that draw me in, the people I meet, and the world around me.',
         introRight: 'Through ideas, images, and everyday moments, I hope to understand myself a little better and remain curious about the world. I hope you, too, find your own truth.',
@@ -699,7 +705,7 @@
         darkQuote: '"It is often in the darkest skies that we see the brightest stars."'
       },
       zh: {
-        nav: ['🏠', '👨🏻‍💻 关于我', '📚 学术', '📷 图集', '🚀 更多'],
+        nav: ['🏠 首页', '📚 学术', '📷 图集', '🚀 更多'],
         greeting: '好久不见',
         introLeft: '，我是志豪。欢迎来到这个分享我一路上的观察、思考与学习小小的角落。我仍在寻找自己的人生方向，探索那些吸引我的问题、有趣的人，以及身边的世界。',
         introRight: '透过经历、思考和记录，我尝试认识自己，认识世界，抵达生命的本质。愿你也能抵达属于自己的真相。',
@@ -747,6 +753,7 @@
       const language = isChinese ? translations.zh : translations.en;
       document.documentElement.lang = isChinese ? 'zh-CN' : 'en';
       document.title = language.title;
+      updateNavUrls();
       navLinks.forEach((link, index) => { link.textContent = language.nav[index]; });
       greeting.textContent = language.greeting;
       intros[0].lastChild.textContent = language.introLeft;
@@ -869,12 +876,18 @@
 
     darkModeToggle.addEventListener('click', () => {
       body.classList.toggle('dark-mode');
+      updateNavUrls();
       const isDarkMode = body.classList.contains('dark-mode');
       darkModeIcon.src = isDarkMode ? 'assets/pics/sun.png' : 'assets/pics/moon.png';
       const language = isChinese ? translations.zh : translations.en;
       darkModeIcon.alt = isDarkMode ? language.lightMode : language.darkMode;
       heroText.textContent = isDarkMode ? language.darkQuote : language.lightQuote;
     });
+    if (preferences.get('theme') === 'dark') {
+      body.classList.add('dark-mode');
+      darkModeIcon.src = 'assets/pics/sun.png';
+    }
+    updateLanguage();
   </script>
 
 
