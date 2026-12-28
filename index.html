@@ -252,19 +252,66 @@
     .music-player {
       display: none;
     }
+    .recommend {
+      margin: 1rem auto 0;
+      max-width: 17rem;
+      font-size: .85rem;
+      color: #29675f;
+    }
+    body.dark-mode .recommend { color: #b7ecf3; }
+    .recommend-row {
+      display: flex;
+      border-bottom: 1px solid currentColor;
+    }
+    .recommend-row :is(input, button) {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      padding: 0;
+    }
+    .recommend-row input { flex: 1; min-width: 0; padding-inline-start: 0.75em; }
+    .recommend-row input::placeholder { color: inherit; opacity: .8; }
+    .recommend-row button { width: 40px; height: 40px; cursor: pointer; }
+    .recommend-row button:disabled { opacity: .4; cursor: default; }
+    .recommend-row svg { vertical-align: middle; }
+    #song-status { display: block; margin-top: .35rem; }
     .music-toggle {
       cursor: pointer;
-      border: 1px solid #c8c8c8;
-      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border: 0;
       background: transparent;
-      color: #555;
-      padding: 0.45em 1em;
-      font-size: 0.85em;
-      transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+      color: #29675f;
+      padding: 0;
     }
-    .music-toggle:hover {
-      background: #eee;
-      transform: translateY(-1px);
+    .music-toggle svg {
+      width: 44px;
+      height: 44px;
+      transition: transform .2s ease;
+    }
+    .music-toggle:hover svg { transform: scale(1.06); }
+    .music-toggle .pause-icon, .music-toggle.playing .play-icon { display: none; }
+    .music-toggle.playing .pause-icon { display: block; }
+    .wave { display: flex; align-items: center; gap: 3px; height: 32px; }
+    .wave i {
+      width: 3px;
+      height: 100%;
+      border-radius: 2px;
+      background: currentColor;
+      transform: scaleY(var(--rest));
+      opacity: .55;
+    }
+    .playing .wave i { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .playing.fallback .wave i {
+        animation: pulse-bar var(--tempo) ease-in-out infinite alternate;
+      }
+      @keyframes pulse-bar {
+        from { transform: scaleY(.12); }
+        to { transform: scaleY(calc(var(--rest) + .36)); }
+      }
     }
 
     @keyframes fadeIn {
@@ -397,12 +444,7 @@
       box-shadow: 0 0 16px rgba(0, 245, 212, 0.16);
     }
     body.dark-mode .music-toggle {
-      border-color: #00f5d4;
       color: #00f5d4;
-    }
-    body.dark-mode .music-toggle:hover {
-      background: #00f5d4;
-      color: #061f2e;
     }
     body.dark-mode .mood-widget {
       border-color: #b56cff;
@@ -581,7 +623,26 @@
               <source src="assets/music/sub_clair-documentary-background-646930.mp3" type="audio/mpeg">
               Your browser does not support audio playback.
             </audio>
-            <button id="music-toggle" class="music-toggle" type="button" aria-label="Play music">♪ Play music</button>
+            <button id="music-toggle" class="music-toggle" type="button" aria-label="Play music">
+              <svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true">
+                <circle cx="22" cy="22" r="22" opacity=".12"/>
+                <path class="play-icon" d="M17 14.5Q17 13 18.5 14L30 21Q31.5 22 30 23L18.5 30Q17 31 17 29.5Z"/>
+                <path class="pause-icon" d="M16 14h4v16h-4zM24 14h4v16h-4z"/>
+              </svg>
+              <span class="wave" aria-hidden="true"></span>
+            </button>
+            <form class="recommend">
+              <label for="song">What’s on repeat?</label>
+              <div class="recommend-row">
+                <input id="song" type="text" maxlength="160" required placeholder="Song/artist/podcast…">
+                <button type="submit" aria-label="Send recommendation" disabled>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/>
+                  </svg>
+                </button>
+              </div>
+              <span id="song-status" role="status"></span>
+            </form>
           </div>
         </section>
         <section id="find-me-card" class="find-me-card" data-reveal role="button" tabindex="0" aria-expanded="false" aria-label="Find me">
@@ -644,6 +705,11 @@
     const musicPlayer = document.getElementById('music-player');
     const musicToggle = document.getElementById('music-toggle');
     const musicSection = document.querySelector('.music-section');
+    const recommendation = document.querySelector('.recommend');
+    const song = document.getElementById('song');
+    const sendSong = recommendation.querySelector('button');
+    const songStatus = document.getElementById('song-status');
+    let songState = '';
     const moodTitle = document.getElementById('mood-title');
     const moodCustom = document.getElementById('mood-custom');
     const moodSubmit = document.getElementById('mood-submit');
@@ -682,8 +748,12 @@
         musicDescription: 'A quiet piece to accompany your visit.',
         musicPlayerTitle: 'Background music',
         musicCardLabel: 'Music player',
-        playMusic: '♪ Play music',
-        pauseMusic: '❚❚ Pause music',
+        songPrompt: 'What’s on repeat?',
+        songHint: 'Song/artist/podcast…',
+        sendSong: 'Send recommendation',
+        sending: 'Sending…',
+        sent: 'Thanks for the recommendation!',
+        failed: 'Couldn’t send. Please try again.',
         playMusicLabel: 'Play music',
         pauseMusicLabel: 'Pause music',
         moodTitle: 'Today I’m feeling…',
@@ -725,8 +795,12 @@
         musicDescription: '一段安静的旋律，陪伴你的驻足。',
         musicPlayerTitle: '背景音乐',
         musicCardLabel: '音乐播放器',
-        playMusic: '♪ 播放音乐',
-        pauseMusic: '❚❚ 暂停音乐',
+        songPrompt: '最近在单曲循环什么？',
+        songHint: '歌曲/歌手/播客…',
+        sendSong: '发送推荐',
+        sending: '发送中……',
+        sent: '谢谢你的推荐！',
+        failed: '发送失败，请重试。',
         playMusicLabel: '播放音乐',
         pauseMusicLabel: '暂停音乐',
         moodTitle: '今天，我感到',
@@ -768,6 +842,10 @@
       musicDescription.textContent = language.musicDescription;
       musicPlayer.title = language.musicPlayerTitle;
       musicSection.setAttribute('aria-label', language.musicCardLabel);
+      recommendation.querySelector('label').textContent = language.songPrompt;
+      song.placeholder = language.songHint;
+      sendSong.setAttribute('aria-label', language.sendSong);
+      updateSongForm();
       updateMusicToggle();
       updateMoodWidget();
       document.querySelectorAll('.social-icons img').forEach((icon, index) => {
@@ -787,7 +865,7 @@
     function updateMusicToggle() {
       const language = isChinese ? translations.zh : translations.en;
       const isPlaying = !musicPlayer.paused;
-      musicToggle.textContent = isPlaying ? language.pauseMusic : language.playMusic;
+      musicToggle.classList.toggle('playing', isPlaying);
       musicToggle.setAttribute('aria-label', isPlaying ? language.pauseMusicLabel : language.playMusicLabel);
     }
 
@@ -820,6 +898,39 @@
       updateMoodWidget();
     });
 
+    async function submitEntry(table, entry) {
+      const response = await fetch('https://bvdjchecrbsjhbnvisgc.supabase.co/rest/v1/' + table, {
+        method: 'POST',
+        headers: { apikey: 'sb_publishable_vJ7hm706JhCs4cmvZkW8dg_F9-fvUAm', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(entry)
+      });
+      if (!response.ok) throw new Error('Submission failed');
+    }
+
+    function updateSongForm() {
+      song.readOnly = songState === 'sending';
+      sendSong.disabled = song.readOnly || !song.value.trim();
+      songStatus.textContent = songState ? translations[isChinese ? 'zh' : 'en'][songState] : '';
+    }
+    song.addEventListener('input', () => {
+      songState = '';
+      updateSongForm();
+    });
+    recommendation.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (sendSong.disabled) return;
+      songState = 'sending';
+      updateSongForm();
+      try {
+        await submitEntry('music_recommendations', { song: song.value.trim() });
+        song.value = '';
+        songState = 'sent';
+      } catch {
+        songState = 'failed';
+      }
+      updateSongForm();
+    });
+
     moodSubmit.addEventListener('click', async () => {
       const language = isChinese ? translations.zh : translations.en;
       const custom = moodCustom.value.trim();
@@ -830,12 +941,7 @@
       moodSubmit.disabled = true;
       moodStatus.textContent = '';
       try {
-        const response = await fetch('https://bvdjchecrbsjhbnvisgc.supabase.co/rest/v1/mood_responses', {
-          method: 'POST',
-          headers: { apikey: 'sb_publishable_vJ7hm706JhCs4cmvZkW8dg_F9-fvUAm', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ mood: selectedMood, custom_mood: selectedMood === 'other' ? custom : null })
-        });
-        if (!response.ok) throw new Error('Submission failed');
+        await submitEntry('mood_responses', { mood: selectedMood, custom_mood: selectedMood === 'other' ? custom : null });
         moodStatus.textContent = language.moodSaved;
         moodCustom.value = '';
       } catch (error) {
@@ -864,8 +970,52 @@
       });
     });
 
+    const wave = musicToggle.querySelector('.wave');
+    const bars = [4, 9, 15, 7, 12, 19, 10, 16, 7, 12, 5].map((height, i) => {
+      const bar = document.createElement('i');
+      bar.style.setProperty('--rest', height / 32);
+      bar.style.setProperty('--tempo', (280 + i * 73 % 260) + 'ms');
+      wave.append(bar);
+      return bar;
+    });
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let audioContext, analyser, levels, frame;
+
+    function prepareWave() {
+      // Local file previews can be silenced by Web Audio's origin checks.
+      if (!window.AudioContext || location.protocol === 'file:' || (reducedMotion.matches && !audioContext)) return;
+      if (!audioContext) {
+        audioContext = new AudioContext();
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 1024;
+        const source = audioContext.createMediaElementSource(musicPlayer);
+        source.connect(audioContext.destination);
+        source.connect(analyser);
+        levels = new Uint8Array(analyser.frequencyBinCount);
+      }
+      if (audioContext.state !== 'running') audioContext.resume();
+    }
+
+    function drawWave() {
+      if (musicPlayer.paused || reducedMotion.matches) return;
+      analyser.getByteFrequencyData(levels);
+      bars.forEach((bar, i) => {
+        const level = levels[Math.round(1.6 ** i)] / 255;
+        bar.style.transform = 'scaleY(' + (.1 + .9 * level) + ')';
+      });
+      frame = requestAnimationFrame(drawWave);
+    }
+
+    function syncWave() {
+      cancelAnimationFrame(frame);
+      bars.forEach(bar => bar.style.removeProperty('transform'));
+      musicToggle.classList.toggle('fallback', !levels);
+      if (levels) drawWave();
+    }
+    reducedMotion.addEventListener('change', syncWave);
     musicToggle.addEventListener('click', () => {
       if (musicPlayer.paused) {
+        try { prepareWave(); } catch { levels = null; }
         musicPlayer.play().catch(() => {});
       } else {
         musicPlayer.pause();
@@ -873,6 +1023,8 @@
     });
     musicPlayer.addEventListener('play', updateMusicToggle);
     musicPlayer.addEventListener('pause', updateMusicToggle);
+    musicPlayer.addEventListener('playing', syncWave);
+    musicPlayer.addEventListener('pause', syncWave);
 
     darkModeToggle.addEventListener('click', () => {
       body.classList.toggle('dark-mode');

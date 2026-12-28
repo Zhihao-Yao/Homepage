@@ -6,36 +6,45 @@
   <title>Mood Calendar · Zhihao’s Universe</title>
   <style>
     body { margin: 0; background: #f9f9f9; color: #333; font: 16px/1.5 Arial, sans-serif; }
-    main { max-width: 900px; padding: 2rem; margin: auto; }
-    h1 { font-family: Georgia, serif; font-weight: normal; }
-    .navigation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    button { cursor: pointer; border: 1px solid #ccc; background: transparent; color: inherit; border-radius: 6px; padding: .5rem .7rem; font: inherit; }
-    button:hover, button:focus-visible { border-color: #526b61; }
-    .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; }
-    .weekday { text-align: center; color: #777; font-size: .8rem; }
-    .day { min-height: 90px; text-align: left; overflow-wrap: anywhere; }
-    .day span { display: block; font-size: .78rem; margin-top: .4rem; color: #526b61; }
-    .day[data-mood="groovy"] { background: #f9e2dc; }
-    .day[data-mood="curious"] { background: #e0ebf6; }
-    .day[data-mood="peaceful"] { background: #e1eee4; }
-    .day[data-mood="inspired"] { background: #eee4f5; }
-    .day[data-mood="other"] { background: #f3ebda; }
-    .empty { min-height: 1px; }
-    #details { margin-top: 1.5rem; border-top: 1px solid #ccc; padding-top: .8rem; }
-    #details li { margin: .3rem 0; }
-    @media (max-width: 600px) { main { padding: 1rem; } .grid { gap: .2rem; } .day { min-height: 70px; padding: .25rem; font-size: .8rem; } .day span { font-size: .7rem; } }
+    main { max-width: 1100px; margin: auto; padding: clamp(1rem,3vw,2rem); }
+    header, .navigation { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+    header { justify-content:space-between; }
+    h1,h2,h3 { margin:0; font-family:Helvetica,Arial,sans-serif; font-weight:600; }
+    h3 { margin-bottom:.5rem; font-size:1rem; }
+    p { font-size:.88rem; color:#57645f; }
+    button { cursor:pointer; background:transparent; color:inherit; font:inherit; padding:0; border:0; border-radius:5px; }
+    .navigation button, #close { width:40px; height:40px; font-size:1.2rem; border:1px solid #ced8d3; }
+    button:hover, button:focus-visible { outline:2px solid #526b61; }
+    #calendar { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:1.5rem 2rem; }
+    .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; font-size:.8rem; }
+    .weekday { color:#65736e; font-size:.72rem; }
+    .day { min-height:25px; }
+    .day[aria-current] { box-shadow:inset 0 0 0 1px #526b61; font-weight:bold; }
+    dialog { border:0; border-radius:12px; width:min(75vw,340px); padding:1.5rem; color:inherit; overflow-wrap:anywhere; }
+    dialog::backdrop { background:#13231e66; }
+    #close { float:right; }
+    #details li { margin:.4rem 0; }
+    @media (pointer:coarse) { .day { min-height:36px; } }
   </style>
 </head>
 <body>
   <main>
-    <h1>Mood calendar</h1>
-    <p>Each day shows the most shared mood. Select a day to explore its responses.</p>
-    <p>Dates use Oslo time (Europe/Oslo): UTC+1 in winter and UTC+2 in summer.</p>
-    <div class="navigation"><button id="previous" type="button" aria-label="Previous month">←</button><h2 id="month"></h2><button id="next" type="button" aria-label="Next month">→</button></div>
-    <div class="grid" aria-hidden="true"><div class="weekday">Mon</div><div class="weekday">Tue</div><div class="weekday">Wed</div><div class="weekday">Thu</div><div class="weekday">Fri</div><div class="weekday">Sat</div><div class="weekday">Sun</div></div>
-    <div id="calendar" class="grid"></div>
-    <section id="details" aria-live="polite"><p>Select a day to see its moods.</p></section>
+    <header>
+      <h1>Mood calendar</h1>
+      <div class="navigation">
+        <button id="previous" aria-label="Previous year">←</button>
+        <h2 id="year" aria-live="polite"></h2>
+        <button id="next" aria-label="Next year">→</button>
+      </div>
+    </header>
+    <p>Each color shows the most shared mood. Split colors indicate a tie. Select a date for details.</p>
     <p id="status" role="status"></p>
+    <div id="calendar"></div>
+    <p>Oslo time (Europe/Oslo) · UTC+1 in winter · UTC+2 in summer</p>
+    <dialog aria-labelledby="date-title">
+      <button id="close" aria-label="Close">×</button>
+      <section id="details"></section>
+    </dialog>
   </main>
   <script>
     const endpoint = 'https://bvdjchecrbsjhbnvisgc.supabase.co/rest/v1/mood_responses';
@@ -45,22 +54,26 @@
     const details = document.getElementById('details');
     const status = document.getElementById('status');
     const osloDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit' });
-    const [osloYear, osloMonth] = osloDate.format(new Date()).split('-').map(Number);
-    let month = new Date(osloYear, osloMonth - 1, 1);
-    let grouped = {};
+    function dateKey(date) {
+      const parts = Object.fromEntries(osloDate.formatToParts(date).map(p => [p.type, p.value]));
+      return [parts.year, parts.month, parts.day].join('-');
+    }
+    const today = dateKey(new Date());
+    let year = Number(today.slice(0, 4));
+    const dialog = document.querySelector('dialog');
+    document.getElementById('close').onclick = () => dialog.close();
+    const colors = new Map([['Groovy','#f9e2dc'], ['Curious','#e0ebf6'], ['Peaceful','#e1eee4'], ['Inspired','#eee4f5'], ['Other','#f3ebda']]);
     let requestId = 0;
 
     async function render() {
       const currentRequest = ++requestId;
-      const year = month.getFullYear(), number = month.getMonth();
-      document.getElementById('month').textContent = month.toLocaleDateString('en', { month: 'long', year: 'numeric' });
+      document.getElementById('year').textContent = year;
       calendar.replaceChildren();
-      details.textContent = 'Select a day to see its moods.';
       status.textContent = 'Loading moods…';
-      grouped = {};
+      const grouped = {};
       try {
-        const start = new Date(Date.UTC(year, number, 1) - 2 * 86400000).toISOString();
-        const end = new Date(Date.UTC(year, number + 1, 1) + 2 * 86400000).toISOString();
+        const start = new Date(Date.UTC(year, 0, 1) - 2 * 86400000).toISOString();
+        const end = new Date(Date.UTC(year + 1, 0, 1) + 2 * 86400000).toISOString();
         let offset = 0, rows = [];
         while (true) {
           const url = `${endpoint}?select=created_at,mood,custom_mood&created_at=gte.${encodeURIComponent(start)}&created_at=lt.${encodeURIComponent(end)}&order=created_at.asc&limit=1000&offset=${offset}`;
@@ -73,48 +86,68 @@
         }
         if (currentRequest !== requestId) return;
         rows.forEach(row => {
-          const day = osloDate.format(new Date(row.created_at));
+          const day = dateKey(new Date(row.created_at));
           const label = row.mood === 'other' ? row.custom_mood : names[row.mood];
           if (!label) return;
-          grouped[day] ||= {};
+          grouped[day] ||= Object.create(null);
           grouped[day][label] = (grouped[day][label] || 0) + 1;
         });
         status.textContent = '';
       } catch (error) {
         if (currentRequest !== requestId) return;
         status.textContent = 'Unable to load moods. Please try again later.';
+        return;
       }
-      const first = (new Date(year, number, 1).getDay() + 6) % 7;
-      for (let i = 0; i < first; i++) { const blank = document.createElement('div'); blank.className = 'empty'; calendar.append(blank); }
+      for (let number = 0; number < 12; number++) renderMonth(number, grouped);
+    }
+
+    function renderMonth(number, grouped) {
+      const start = new Date(year, number, 1);
+      const section = document.createElement('section');
+      const heading = document.createElement('h3');
+      heading.textContent = start.toLocaleString('en', { month: 'long' });
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      for (const weekday of 'MTWTFSS') {
+        const label = document.createElement('span');
+        label.className = 'weekday';
+        label.textContent = weekday;
+        label.setAttribute('aria-hidden', 'true');
+        grid.append(label);
+      }
+      section.append(heading, grid);
+      calendar.append(section);
       const count = new Date(year, number + 1, 0).getDate();
       for (let day = 1; day <= count; day++) {
         const date = `${year}-${String(number + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const entries = Object.entries(grouped[date] || {}).sort((a, b) => b[1] - a[1]);
         const cell = document.createElement('button');
         cell.type = 'button'; cell.className = 'day'; cell.textContent = day;
+        if (day === 1) cell.style.gridColumnStart = (start.getDay() + 6) % 7 + 1;
+        if (date === today) cell.setAttribute('aria-current', 'date');
         if (entries.length) {
           const leaders = entries.filter(entry => entry[1] === entries[0][1]);
-          const colors = { Groovy: '#f9e2dc', Curious: '#e0ebf6', Peaceful: '#e1eee4', Inspired: '#eee4f5' };
-          const shades = leaders.map(([name]) => colors[name] || '#f3ebda');
+          const shades = leaders.map(([name]) => colors.get(name) || colors.get('Other'));
           cell.style.background = shades.length === 1 ? shades[0] : `linear-gradient(135deg, ${shades.map((shade, index) => `${shade} ${index * 100 / shades.length}%, ${shade} ${(index + 1) * 100 / shades.length}%`).join(', ')})`;
-          const label = document.createElement('span'); label.textContent = leaders.map(entry => entry[0]).join(' / '); cell.append(label);
         }
         cell.setAttribute('aria-label', `${date}: ${entries.length ? entries.map(entry => `${entry[0]} ${entry[1]}`).join(', ') : 'No responses'}`);
         cell.addEventListener('click', () => showDetails(date, entries));
-        calendar.append(cell);
+        cell.title = cell.getAttribute('aria-label');
+        grid.append(cell);
       }
     }
     function showDetails(date, entries) {
       details.replaceChildren();
-      const heading = document.createElement('h3'); heading.textContent = date; details.append(heading);
+      dialog.showModal();
+      const heading = document.createElement('h3'); heading.id = 'date-title'; heading.textContent = date; details.append(heading);
       if (!entries.length) { const p = document.createElement('p'); p.textContent = 'No moods shared on this day yet.'; details.append(p); return; }
       const total = entries.reduce((sum, entry) => sum + entry[1], 0);
       const list = document.createElement('ul');
       entries.forEach(([name, count]) => { const item = document.createElement('li'); item.textContent = `${name}: ${count} (${Math.round(count / total * 100)}%)`; list.append(item); });
       details.append(list);
     }
-    document.getElementById('previous').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); render(); });
-    document.getElementById('next').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); render(); });
+    document.getElementById('previous').addEventListener('click', () => { year -= 1; render(); });
+    document.getElementById('next').addEventListener('click', () => { year += 1; render(); });
     render();
   </script>
 </body>
