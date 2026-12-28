@@ -161,6 +161,8 @@
     }
     .mood-title {
       margin: 0 0 0.9em;
+    }
+    .mood-title, #music-description {
       color: #8a847b;
       font-size: 1em;
       font-weight: normal;
@@ -192,8 +194,11 @@
       font-size: 0.9em;
       line-height: 1.5;
     }
-    .mood-custom {
+    .mood-custom, .recommend-row {
       box-sizing: border-box;
+      height: 2.2rem;
+    }
+    .mood-custom {
       width: 100%;
       margin-top: 0.8em;
       padding: 0.4em 0.6em;
@@ -246,8 +251,10 @@
     .music-section p {
       max-width: 540px;
       margin: 0.7em auto 1.2em;
+    }
+    .recommend label {
       color: #777;
-      font-size: 0.9em;
+      font-size: .9rem;
     }
     .music-player {
       display: none;
@@ -258,7 +265,7 @@
       font-size: .85rem;
       color: #29675f;
     }
-    body.dark-mode .recommend { color: #b7ecf3; }
+    body.dark-mode .recommend, body.dark-mode .recommend label { color: #b7ecf3; }
     .recommend-row {
       display: flex;
       border-bottom: 1px solid currentColor;
@@ -272,29 +279,76 @@
     }
     .recommend-row input { flex: 1; min-width: 0; padding-inline-start: 0.75em; }
     .recommend-row input::placeholder { color: inherit; opacity: .8; }
-    .recommend-row button { width: 40px; height: 40px; cursor: pointer; }
+    .recommend-row button { width: 40px; cursor: pointer; }
     .recommend-row button:disabled { opacity: .4; cursor: default; }
     .recommend-row svg { vertical-align: middle; }
     #song-status { display: block; margin-top: .35rem; }
-    .music-toggle {
-      cursor: pointer;
-      display: inline-flex;
+    .music-section { container-type: inline-size; }
+    .music-controls {
+      display: grid;
+      grid-template-columns: 32px 44px 32px 24px minmax(0, 1fr);
       align-items: center;
-      gap: 12px;
+      width: min(100%, calc(13rem + 24px));
+      margin: auto;
+    }
+    .music-controls .wave, .music-controls .music-progress { grid-column: 5; }
+    .music-controls button {
+      grid-row: 1 / 3;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
       border: 0;
       background: transparent;
       color: #29675f;
       padding: 0;
     }
+    .music-controls button:disabled { opacity: .35; cursor: default; }
+    .music-controls button:enabled:hover { filter: brightness(1.2); }
+    @container (max-width: 165px) {
+      .music-controls { grid-template-columns: 1fr 44px 1fr; }
+      .music-controls button { grid-row: 1; }
+      .music-controls .wave { margin-top: 16px; }
+      .music-controls .wave, .music-controls .music-progress { grid-column: 1 / -1; }
+    }
     .music-toggle svg {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       transition: transform .2s ease;
     }
     .music-toggle:hover svg { transform: scale(1.06); }
     .music-toggle .pause-icon, .music-toggle.playing .play-icon { display: none; }
     .music-toggle.playing .pause-icon { display: block; }
-    .wave { display: flex; align-items: center; gap: 3px; height: 32px; }
+    .music-progress {
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 24px;
+      margin: 0;
+      padding: 0;
+      color: #29675f;
+      cursor: pointer;
+      background: linear-gradient(to right, currentColor var(--played, 0%), #88999555 0)
+                  center / 100% 3px no-repeat;
+    }
+    .music-progress:disabled { cursor: default; }
+    .music-progress::-webkit-slider-thumb {
+      appearance: none;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .music-progress::-moz-range-thumb {
+      width: 9px;
+      height: 9px;
+      border: none;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .wave { display: flex; align-items: center; justify-content: space-between; height: 26px; color: #29675f; }
     .wave i {
       width: 3px;
       height: 100%;
@@ -303,9 +357,9 @@
       transform: scaleY(var(--rest));
       opacity: .55;
     }
-    .playing .wave i { opacity: 1; }
+    .playing ~ .wave i { opacity: 1; }
     @media (prefers-reduced-motion: no-preference) {
-      .playing.fallback .wave i {
+      .playing.fallback ~ .wave i {
         animation: pulse-bar var(--tempo) ease-in-out infinite alternate;
       }
       @keyframes pulse-bar {
@@ -435,15 +489,12 @@
     body.dark-mode .find-me-card .line-with-text {
       color: #ff9edb;
     }
-    body.dark-mode .music-section p {
-      color: #b7ecf3;
-    }
     body.dark-mode .music-section {
       border-color: #00f5d4;
       background: #061f2e;
       box-shadow: 0 0 16px rgba(0, 245, 212, 0.16);
     }
-    body.dark-mode .music-toggle {
+    body.dark-mode .music-controls > *, body.dark-mode #music-description {
       color: #00f5d4;
     }
     body.dark-mode .mood-widget {
@@ -561,9 +612,9 @@
   <nav class="navbar">
     <div class="nav-links">
       <a href="index.html" class="active">🏠 Home</a>
-      <a href="academic.html"> 📚 Academic</a>
-      <a href="gallery.html"> 📷 Gallery</a>
-      <a href="more.html"> 🚀 More</a>
+      <a href="pages/academic.html"> 📚 Academic</a>
+      <a href="pages/gallery.html"> 📷 Gallery</a>
+      <a href="pages/more.html"> 🚀 More</a>
     </div>
     <button id="language-toggle" type="button" aria-label="Switch to Chinese">中文</button>
     <button id="dark-mode-toggle">
@@ -601,7 +652,7 @@
           </div>
           <div class="mood-actions">
             <button id="mood-submit" class="mood-action" type="button">Share my mood</button>
-            <a id="mood-calendar-link" class="mood-action" href="mood-calendar.html" target="_blank" rel="noopener">
+            <a id="mood-calendar-link" class="mood-action" href="pages/mood-calendar.html" target="_blank" rel="noopener">
               <span id="mood-calendar-label">Explore mood calendar</span>&nbsp;<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.12em">
                 <path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M14 3h7v7M21 3 10 14"/>
               </svg>
@@ -620,21 +671,33 @@
               class="music-player"
               preload="metadata"
               title="Background music">
-              <source src="assets/music/sub_clair-documentary-background-646930.mp3" type="audio/mpeg">
               Your browser does not support audio playback.
             </audio>
-            <button id="music-toggle" class="music-toggle" type="button" aria-label="Play music">
-              <svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true">
-                <circle cx="22" cy="22" r="22" opacity=".12"/>
-                <path class="play-icon" d="M17 14.5Q17 13 18.5 14L30 21Q31.5 22 30 23L18.5 30Q17 31 17 29.5Z"/>
-                <path class="pause-icon" d="M16 14h4v16h-4zM24 14h4v16h-4z"/>
-              </svg>
+            <div class="music-controls">
+              <button id="music-prev" type="button" aria-label="Previous track" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M4 5h3v14H4zM20 5 8 12l12 7z"/>
+                </svg>
+              </button>
+              <button id="music-toggle" class="music-toggle" type="button" aria-label="Play music">
+                <svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true">
+                  <circle cx="22" cy="22" r="22" opacity=".12"/>
+                  <path class="play-icon" d="M17 14.5Q17 13 18.5 14L30 21Q31.5 22 30 23L18.5 30Q17 31 17 29.5Z"/>
+                  <path class="pause-icon" d="M16 14h4v16h-4zM24 14h4v16h-4z"/>
+                </svg>
+              </button>
+              <button id="music-next" type="button" aria-label="Next track" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17 5h3v14h-3zM4 5l12 7-12 7z"/>
+                </svg>
+              </button>
               <span class="wave" aria-hidden="true"></span>
-            </button>
+              <input id="music-progress" class="music-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Playback position" disabled>
+            </div>
             <form class="recommend">
-              <label for="song">What’s on repeat?</label>
+              <label for="song">What’s in your headphones lately?</label>
               <div class="recommend-row">
-                <input id="song" type="text" maxlength="160" required placeholder="Song/artist/podcast…">
+                <input id="song" type="text" maxlength="160" required placeholder="Song / Artist / Podcast / ...">
                 <button type="submit" aria-label="Send recommendation" disabled>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/>
@@ -704,6 +767,16 @@
     const musicDescription = document.getElementById('music-description');
     const musicPlayer = document.getElementById('music-player');
     const musicToggle = document.getElementById('music-toggle');
+    const previousTrack = document.getElementById('music-prev');
+    const nextTrack = document.getElementById('music-next');
+    // Add one path per track in playback order.
+    const playlist = [
+      'assets/music/sub_clair-documentary-background-646930.mp3',
+    ];
+    let trackIndex = 0;
+    musicPlayer.src = playlist[trackIndex];
+    previousTrack.disabled = nextTrack.disabled = playlist.length < 2;
+    const musicProgress = document.getElementById('music-progress');
     const musicSection = document.querySelector('.music-section');
     const recommendation = document.querySelector('.recommend');
     const song = document.getElementById('song');
@@ -748,13 +821,16 @@
         musicDescription: 'A quiet piece to accompany your visit.',
         musicPlayerTitle: 'Background music',
         musicCardLabel: 'Music player',
-        songPrompt: 'What’s on repeat?',
-        songHint: 'Song/artist/podcast…',
+        playbackPosition: 'Playback position',
+        songPrompt: 'What’s in your headphones lately?',
+        songHint: 'Song / Artist / Podcast / ...',
         sendSong: 'Send recommendation',
         sending: 'Sending…',
         sent: 'Thanks for the recommendation!',
         failed: 'Couldn’t send. Please try again.',
         playMusicLabel: 'Play music',
+        previousTrack: 'Previous track',
+        nextTrack: 'Next track',
         pauseMusicLabel: 'Pause music',
         moodTitle: 'Today I’m feeling…',
         moods: {
@@ -795,13 +871,16 @@
         musicDescription: '一段安静的旋律，陪伴你的驻足。',
         musicPlayerTitle: '背景音乐',
         musicCardLabel: '音乐播放器',
-        songPrompt: '最近在单曲循环什么？',
+        playbackPosition: '播放进度',
+        songPrompt: '最近在听些什么？',
         songHint: '歌曲/歌手/播客…',
         sendSong: '发送推荐',
         sending: '发送中……',
         sent: '谢谢你的推荐！',
         failed: '发送失败，请重试。',
         playMusicLabel: '播放音乐',
+        previousTrack: '上一首',
+        nextTrack: '下一首',
         pauseMusicLabel: '暂停音乐',
         moodTitle: '今天，我感到',
         moods: {
@@ -842,6 +921,9 @@
       musicDescription.textContent = language.musicDescription;
       musicPlayer.title = language.musicPlayerTitle;
       musicSection.setAttribute('aria-label', language.musicCardLabel);
+      musicProgress.setAttribute('aria-label', language.playbackPosition);
+      previousTrack.setAttribute('aria-label', language.previousTrack);
+      nextTrack.setAttribute('aria-label', language.nextTrack);
       recommendation.querySelector('label').textContent = language.songPrompt;
       song.placeholder = language.songHint;
       sendSong.setAttribute('aria-label', language.sendSong);
@@ -970,7 +1052,7 @@
       });
     });
 
-    const wave = musicToggle.querySelector('.wave');
+    const wave = musicSection.querySelector('.wave');
     const bars = [4, 9, 15, 7, 12, 19, 10, 16, 7, 12, 5].map((height, i) => {
       const bar = document.createElement('i');
       bar.style.setProperty('--rest', height / 32);
@@ -1013,6 +1095,16 @@
       if (levels) drawWave();
     }
     reducedMotion.addEventListener('change', syncWave);
+    function changeTrack(step) {
+      if (playlist.length < 2) return;
+      const resume = !musicPlayer.paused;
+      trackIndex = (trackIndex + step + playlist.length) % playlist.length;
+      musicPlayer.src = playlist[trackIndex];
+      updateProgress();
+      if (resume) musicPlayer.play().catch(updateMusicToggle);
+    }
+    previousTrack.addEventListener('click', () => changeTrack(-1));
+    nextTrack.addEventListener('click', () => changeTrack(1));
     musicToggle.addEventListener('click', () => {
       if (musicPlayer.paused) {
         try { prepareWave(); } catch { levels = null; }
@@ -1021,6 +1113,24 @@
         musicPlayer.pause();
       }
     });
+    function updateProgress() {
+      const { duration, currentTime } = musicPlayer;
+      const ready = Number.isFinite(duration) && duration > 0;
+      musicProgress.disabled = !ready;
+      musicProgress.max = ready ? duration : 100;
+      musicProgress.value = ready ? currentTime : 0;
+      musicProgress.style.setProperty('--played', (ready ? currentTime / duration * 100 : 0) + '%');
+      const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+      musicProgress.setAttribute('aria-valuetext', ready ? clock(currentTime) + ' / ' + clock(duration) : '0:00');
+    }
+    musicProgress.addEventListener('input', () => {
+      musicPlayer.currentTime = musicProgress.valueAsNumber;
+      updateProgress();
+    });
+    for (const event of ['durationchange', 'timeupdate', 'ended', 'emptied']) {
+      musicPlayer.addEventListener(event, updateProgress);
+    }
+    updateProgress();
     musicPlayer.addEventListener('play', updateMusicToggle);
     musicPlayer.addEventListener('pause', updateMusicToggle);
     musicPlayer.addEventListener('playing', syncWave);
