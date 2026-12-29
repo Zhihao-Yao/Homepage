@@ -792,7 +792,11 @@
     const nextTrack = document.getElementById('music-next');
     // Add one path per track in playback order.
     const playlist = [
-      'assets/music/sub_clair-documentary-background-646930.mp3',
+      'assets/music/atlasaudio-instrumental-519455.mp3',
+      'assets/music/chill_background-bathroom-chill-background-music-14977.mp3',
+      'assets/music/folk_acoustic-morning-garden-acoustic-chill-15013.mp3',
+      'assets/music/john_kensy_music-mindfulness-relaxation-amp-meditation-music-22174.mp3',
+      'assets/music/pianocafe_kumi-emotional-pianosecret-love-252596.mp3',
     ];
     let trackIndex = 0;
     musicPlayer.src = playlist[trackIndex];
@@ -1115,9 +1119,8 @@
       if (levels) drawWave();
     }
     reducedMotion.addEventListener('change', syncWave);
-    function changeTrack(step) {
+    function changeTrack(step, resume = !musicPlayer.paused) {
       if (playlist.length < 2) return;
-      const resume = !musicPlayer.paused;
       trackIndex = (trackIndex + step + playlist.length) % playlist.length;
       musicPlayer.src = playlist[trackIndex];
       updateProgress();
@@ -1125,6 +1128,7 @@
     }
     previousTrack.addEventListener('click', () => changeTrack(-1));
     nextTrack.addEventListener('click', () => changeTrack(1));
+    musicPlayer.addEventListener('ended', () => changeTrack(1, true));
     musicToggle.addEventListener('click', () => {
       if (musicPlayer.paused) {
         try { prepareWave(); } catch { levels = null; }
