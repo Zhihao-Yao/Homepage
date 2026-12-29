@@ -13,16 +13,21 @@
     heroPreload.rel = 'preload';
     heroPreload.as = 'image';
     heroPreload.fetchPriority = 'high';
-    const heroWidth = matchMedia('(max-width: 1088px) and (max-resolution: 1.25dppx)').matches ? 1088 : 2048;
-    heroPreload.href = 'assets/pics/hero' + (initialDark ? '-dark' : '') + '-' + heroWidth + '.jpg';
+    const smallHero = matchMedia('(max-width: 1088px) and (max-resolution: 1.25dppx)');
+    const heroUrl = dark => 'assets/pics/hero' + (dark ? '-dark' : '') + '-' + (smallHero.matches ? 1088 : 2048) + '.jpg';
+    heroPreload.href = heroUrl(initialDark);
     document.head.append(heroPreload);
   </script>
   <style>
+    :root { --theme-duration: 1s; --theme-fade: var(--theme-duration) ease-in-out; }
+    @media (prefers-reduced-motion: reduce) {
+      :root { --theme-duration: 0s; }
+    }
     /* Global font style */
     body {
       background-color: #f9f9f9;
       color: #333;
-      transition: background-color 1s, color 1s;
+      transition: background-color var(--theme-fade), color var(--theme-fade);
       font-family: Arial, sans-serif;
       max-width: 100%;
       margin: 0;
@@ -42,7 +47,7 @@
       position: sticky; 
       top: 0;
       z-index: 10;
-      transition: background-color 1s, color 1s;
+      transition: background-color var(--theme-fade), color var(--theme-fade);
     }
     .nav-links {
       display: flex;
@@ -56,7 +61,7 @@
       text-decoration: none;
       padding: 0.5em 0;
       font-weight: normal;
-      transition: color 1s;
+      transition: color var(--theme-fade);
     }
     .navbar a:hover {
       color: #949494;
@@ -67,11 +72,10 @@
       --day-photo: url('assets/pics/hero-2048.jpg');
       --night-photo: url('assets/pics/hero-dark-2048.jpg');
       position: relative;
-      background-color: #f9f9f9;
-      background-image: linear-gradient(to bottom, rgba(249, 249, 249, 0) 48%, #f9f9f9 100%), var(--day-photo);
-      background-size: 100% 100%, cover;
-      background-position: center, center;
-      background-repeat: no-repeat;
+      background: var(--day-photo) center / cover no-repeat;
+      /* Let the changing page color show through both photos. */
+      -webkit-mask-image: linear-gradient(#000 48%, transparent);
+      mask-image: linear-gradient(#000 48%, transparent);
       height: 500px;
       width: 100%;
       overflow: hidden;
@@ -80,13 +84,9 @@
       content: "";
       position: absolute;
       inset: 0;
-      background-color: #080b18;
-      background-image: linear-gradient(to bottom, rgba(8, 11, 24, 0) 48%, #080b18 100%), var(--night-photo);
-      background-size: 100% 100%, cover;
-      background-position: center, center;
-      background-repeat: no-repeat;
+      background: var(--night-photo) center / cover no-repeat;
       opacity: 0;
-      transition: opacity 0.45s ease-in-out;
+      transition: opacity var(--theme-fade);
       pointer-events: none;
     }
     @media (max-width: 1088px) and (max-resolution: 1.25dppx) {
@@ -109,9 +109,15 @@
       padding: 1em;
       max-width: 600px;
       font-family: "Lobster", cursive;
-      transition: color 1s ease, opacity 1s ease;
+      transition: opacity var(--theme-duration) cubic-bezier(.65, 0, .85, 0);
       opacity: 1;
       z-index: 1;
+    }
+    .night-quote { color: #84f7ff; }
+    .hero-text[aria-hidden="true"] {
+      opacity: 0;
+      pointer-events: none;
+      transition-timing-function: cubic-bezier(.15, 1, .35, 1);
     }
     
     /* Introduction area below the image */
@@ -158,7 +164,7 @@
       color: #666;
       font-size: 0.85em;
       letter-spacing: 0.04em;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.3s ease, color var(--theme-fade);
     }
     [data-reveal].is-revealed .panel-hint {
       visibility: hidden;
@@ -309,7 +315,7 @@
       display: grid;
       grid-template-columns: 32px 44px 32px 24px minmax(0, 1fr);
       align-items: center;
-      width: min(100%, calc(13rem + 24px));
+      width: min(100%, 17rem);
       margin: auto;
     }
     .music-controls .wave, .music-controls .music-progress { grid-column: 5; }
@@ -327,7 +333,7 @@
     }
     .music-controls button:disabled { opacity: .35; cursor: default; }
     .music-controls button:enabled:hover { filter: brightness(1.2); }
-    @container (max-width: 165px) {
+    @container (max-width: 239px) {
       .music-controls { grid-template-columns: 1fr 44px 1fr; }
       .music-controls button { grid-row: 1; }
       .music-controls .wave { margin-top: 16px; }
@@ -371,7 +377,7 @@
     }
     .wave { display: flex; align-items: center; justify-content: space-between; height: 26px; color: #29675f; }
     .wave i {
-      width: 3px;
+      width: 2px;
       height: 100%;
       border-radius: 2px;
       background: currentColor;
@@ -437,16 +443,74 @@
       margin-top: 1em;
       gap: 20px;
     }
-    .social-icons a img {
+    .social-icons img {
       width: 25px;
       height: 25px;
       transition: transform 0.3s ease, opacity 0.3s ease;
     }
-    .social-icons a:hover img {
+    .social-icons :is(a, button):hover img {
       transform: scale(1.4);
       opacity: 0.8;
       cursor: pointer;
     }
+    #email-toggle { anchor-name: --email-icon; }
+    .social-icons > button {
+      align-self: flex-start;
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+    #wechat-qr {
+      padding: 12px;
+      border: 0;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 8px 28px #0003;
+    }
+    #wechat-qr::backdrop { background: #080b1840; }
+    #wechat-qr img {
+      display: block;
+      width: min(220px, 75vw, 75vh);
+      height: auto;
+    }
+    #email-options {
+      background: white;
+      color: #343434;
+      border: 1px solid #dedede;
+      border-radius: 12px;
+      padding: 14px 18px;
+      max-width: calc(100vw - 64px);
+      box-shadow: 0 8px 28px #0002;
+      font-size: 14px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    @supports (position-area: top) {
+      #email-options {
+        position-anchor: --email-icon;
+        position-area: top;
+        position-try-fallbacks: flip-block;
+        margin: 10px auto;
+      }
+    }
+    body.dark-mode #email-options {
+      background: #161528;
+      border-color: #68405f;
+      color: #ffe6f8;
+    }
+    #email-options :is(button, a) {
+      display: inline-block;
+      border: 0;
+      background: none;
+      padding: 6px 8px;
+      font: inherit;
+      color: #80516b;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    body.dark-mode #email-options :is(button, a) { color: #ff9edb; }
+    #email-address { user-select: all; }
 
     #dark-mode-toggle {
       cursor: pointer;
@@ -462,7 +526,7 @@
       color: #3e3e3e;
       font-size: 0.9em;
       padding: 0.5em 0;
-      transition: color 0.3s ease, transform 0.3s ease;
+      transition: color var(--theme-fade), transform 0.3s ease;
     }
     #language-toggle:hover {
       color: #949494;
@@ -493,9 +557,6 @@
     }
     body.dark-mode .hero-image::after {
       opacity: 1;
-    }
-    body.dark-mode .hero-text {
-      color: #84f7ff;
     }
     body.dark-mode .find-me-card {
       border-color: #ff4dc4;
@@ -561,6 +622,7 @@
       height: 20px;
       border-top: 1px solid #b7afa2;
       border-left: 1px solid #b7afa2;
+      transition: border-color var(--theme-fade);
       pointer-events: none;
     }
     body.dark-mode .left-intro::before { border-color: #4db7ff; }
@@ -645,9 +707,10 @@
 
   <!-- Hero Section -->
   <div class="hero-image">
-    <div class="hero-text">
+    <div class="hero-text day-quote">
       “Look deep into nature, and then you will understand everything better.”
     </div>
+    <div class="hero-text night-quote" aria-hidden="true"></div>
   </div>
 
   <!-- Intro Section -->
@@ -738,15 +801,24 @@
                 <a href="https://github.com/zhh-yao" target="_blank">
                   <img src="assets/pics/github.svg" alt="GitHub">
                 </a>
-                <a href="mailto:zhhyao823917@gmail.com">
+                <button id="email-toggle" type="button" popovertarget="email-options">
                   <img src="assets/pics/gmail.svg" alt="Email">
-                </a>
+                </button>
+                <div id="email-options" popover>
+                  <div id="email-address">zhhyao823917@gmail.com</div>
+                  <button id="copy-email" type="button">Copy address</button>
+                  <a id="send-email" href="mailto:zhhyao823917@gmail.com">Send email</a>
+                  <div id="email-status" role="status"></div>
+                </div>
                 <a href="https://www.linkedin.com/in/zhihao-yao-6b478b273/" target="_blank" rel="noopener noreferrer">
                   <img src="https://img.icons8.com/?size=100&amp;id=42823&amp;format=png" alt="LinkedIn" title="LinkedIn icon by Icons8">
                 </a>
-                <a href="assets/pics/wechat_qr.jpg" target="_blank" rel="noopener noreferrer">
-                  <img src="assets/pics/wechat.svg" alt="Wechat">
-                </a>
+                <button type="button" popovertarget="wechat-qr">
+                  <img src="assets/pics/wechat.svg" alt="WeChat">
+                </button>
+              </div>
+              <div id="wechat-qr" popover>
+                <img src="assets/pics/wechat_qr.jpg" alt="WeChat QR code" width="1188" height="1228" loading="lazy">
               </div>
             </div>
           </div>
@@ -778,13 +850,23 @@
     const darkModeToggle = document.getElementById('dark-mode-toggle');
     const darkModeIcon = document.getElementById('dark-mode-icon');
     const body = document.body;
-    const heroText = document.querySelector('.hero-text');
+    const dayQuote = document.querySelector('.day-quote');
+    const nightQuote = document.querySelector('.night-quote');
+    function showQuote(dark) {
+      dayQuote.setAttribute('aria-hidden', String(dark));
+      nightQuote.setAttribute('aria-hidden', String(!dark));
+    }
+    showQuote(initialDark);
     const languageToggle = document.getElementById('language-toggle');
     const navLinks = document.querySelectorAll('.nav-links a');
     const greeting = document.querySelector('.greeting');
     const intros = document.querySelectorAll('.intro p');
     const findMe = document.querySelector('.line-with-text');
     const findMeCard = document.getElementById('find-me-card');
+    const emailOptions = document.getElementById('email-options');
+    const emailAddress = document.getElementById('email-address');
+    const copyEmail = document.getElementById('copy-email');
+    const emailStatus = document.getElementById('email-status');
     const musicDescription = document.getElementById('music-description');
     const musicPlayer = document.getElementById('music-player');
     const musicToggle = document.getElementById('music-toggle');
@@ -830,6 +912,10 @@
         introLeft: ' there, I’m Zhihao. This is a small corner where I share what I’m noticing, thinking about, and learning along the way. I’m still finding my way through life—exploring the questions that draw me in, the people I meet, and the world around me.',
         introRight: 'Through ideas, images, and everyday moments, I hope to understand myself a little better and remain curious about the world. I hope you, too, find your own truth.',
         findMe: 'find me',
+        copyEmail: 'Copy address',
+        sendEmail: 'Send email',
+        copied: 'Email address copied!',
+        manualCopy: 'Please copy the selected address.',
         codexCredit: 'Built with Codex',
         iconCredit: 'Icons by',
         panelHints: {
@@ -880,6 +966,10 @@
         introLeft: '，我是志豪。欢迎来到这个分享我一路上的观察、思考与学习小小的角落。我仍在寻找自己的人生方向，探索那些吸引我的问题、有趣的人，以及身边的世界。',
         introRight: '透过经历、思考和记录，我尝试认识自己，认识世界，抵达生命的本质。愿你也能抵达属于自己的真相。',
         findMe: '联系我',
+        copyEmail: '复制邮箱地址',
+        sendEmail: '发送邮件',
+        copied: '邮箱地址已复制！',
+        manualCopy: '请手动复制选中的邮箱地址。',
         codexCredit: '与 Codex 共同打造',
         iconCredit: '图标来源',
         panelHints: {
@@ -936,6 +1026,9 @@
       intros[0].lastChild.textContent = language.introLeft;
       intros[1].textContent = language.introRight;
       findMe.textContent = language.findMe;
+      copyEmail.textContent = language.copyEmail;
+      document.getElementById('send-email').textContent = language.sendEmail;
+      emailStatus.textContent = '';
       document.getElementById('codex-credit').textContent = language.codexCredit;
       document.getElementById('icon-credit').textContent = language.iconCredit;
       findMeCard.setAttribute('aria-label', language.findMe);
@@ -954,13 +1047,15 @@
       updateSongForm();
       updateMusicToggle();
       updateMoodWidget();
+      document.querySelector('#wechat-qr img').alt = isChinese ? '微信二维码' : 'WeChat QR code';
       document.querySelectorAll('.social-icons img').forEach((icon, index) => {
         icon.alt = language.social[index];
       });
       languageToggle.textContent = isChinese ? 'EN' : '中文';
       languageToggle.setAttribute('aria-label', isChinese ? 'Switch to English' : '切换为中文');
       darkModeIcon.alt = body.classList.contains('dark-mode') ? language.lightMode : language.darkMode;
-      heroText.textContent = body.classList.contains('dark-mode') ? language.darkQuote : language.lightQuote;
+      dayQuote.textContent = language.lightQuote;
+      nightQuote.textContent = language.darkQuote;
     }
 
     languageToggle.addEventListener('click', () => {
@@ -1057,6 +1152,21 @@
       }
     });
 
+    emailOptions.addEventListener('beforetoggle', () => {
+      emailStatus.textContent = '';
+    });
+    copyEmail.addEventListener('click', async () => {
+      const language = isChinese ? translations.zh : translations.en;
+      try {
+        await navigator.clipboard.writeText(emailAddress.textContent);
+        emailStatus.textContent = language.copied;
+      } catch {
+        if (!emailOptions.matches(':popover-open')) return;
+        window.getSelection().selectAllChildren(emailAddress);
+        emailStatus.textContent = language.manualCopy;
+      }
+    });
+
     function revealPanel(panel) {
       if (panel.classList.contains('is-revealed')) return;
       panel.classList.add('is-revealed');
@@ -1077,7 +1187,9 @@
     });
 
     const wave = musicSection.querySelector('.wave');
-    const bars = [4, 9, 15, 7, 12, 19, 10, 16, 7, 12, 5].map((height, i) => {
+    const restingHeights = [4, 7, 11, 8, 14, 17, 10, 6, 9, 15, 12, 19,
+                            16, 10, 7, 13, 17, 12, 8, 10, 14, 9, 6, 4];
+    const bars = restingHeights.map((height, i) => {
       const bar = document.createElement('i');
       bar.style.setProperty('--rest', height / 32);
       bar.style.setProperty('--tempo', (280 + i * 73 % 260) + 'ms');
@@ -1106,7 +1218,9 @@
       if (musicPlayer.paused || reducedMotion.matches) return;
       analyser.getByteFrequencyData(levels);
       bars.forEach((bar, i) => {
-        const level = levels[Math.round(1.6 ** i)] / 255;
+        // Sample more closely in the bass and spread out toward the treble.
+        const bin = Math.round(5 * Math.expm1(4 * i / (bars.length - 1))) + 1;
+        const level = levels[bin] / 255;
         bar.style.transform = 'scaleY(' + (.1 + .9 * level) + ')';
       });
       frame = requestAnimationFrame(drawWave);
@@ -1160,15 +1274,23 @@
     musicPlayer.addEventListener('playing', syncWave);
     musicPlayer.addEventListener('pause', syncWave);
 
-    darkModeToggle.addEventListener('click', () => {
+    let requestedDark = initialDark;
+    darkModeToggle.addEventListener('click', async () => {
+      requestedDark = !requestedDark;
+      const isDarkMode = requestedDark;
+      if (isDarkMode === body.classList.contains('dark-mode')) return;
+      // On an early click, keep the current photo visible until its replacement is ready.
+      const photo = new Image();
+      photo.src = heroUrl(isDarkMode);
+      if (photo.decode) await photo.decode().catch(() => {});
+      if (requestedDark !== isDarkMode || body.classList.contains('dark-mode') === isDarkMode) return;
       body.classList.add('photos-ready');
-      body.classList.toggle('dark-mode');
+      body.classList.toggle('dark-mode', isDarkMode);
       updateNavUrls();
-      const isDarkMode = body.classList.contains('dark-mode');
       darkModeIcon.src = isDarkMode ? 'assets/pics/sun.png' : 'assets/pics/moon.png';
       const language = isChinese ? translations.zh : translations.en;
       darkModeIcon.alt = isDarkMode ? language.lightMode : language.darkMode;
-      heroText.textContent = isDarkMode ? language.darkQuote : language.lightQuote;
+      showQuote(isDarkMode);
     });
     if (initialDark) {
       darkModeIcon.src = 'assets/pics/sun.png';
