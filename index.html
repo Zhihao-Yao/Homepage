@@ -408,6 +408,66 @@
     }
 
     /* FIND ME */
+    #visit-open, #visit-detect {
+      margin-top: 12px;
+      background: none;
+      border: none;
+      font: inherit;
+      font-size: .88rem;
+      color: #80516b;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+    }
+    body.dark-mode :is(#visit-open, #visit-detect) { color: #ff9edb; }
+    .visit-actions { display: grid; place-items: center; }
+    #visit-detect, #visit-pin { margin: 0; min-height: 44px; line-height: 1.4; }
+    #visitors {
+      width: min(820px, 94vw);
+      padding: 20px;
+      border: none;
+      border-radius: 16px;
+      background: #fcfaf7;
+      color: #343434;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    body.dark-mode #visitors { color-scheme: dark; color: #ffe6f8; background: #161528; }
+    #visitors::backdrop { background: #080b1877; }
+    #visit-title { margin: 0 20px 8px; font-size: 1.1rem; }
+    #visitors button { cursor: pointer; }
+    #visit-close { position: absolute; top: 8px; right: 8px; padding: 8px; background: none; color: inherit; border: none; font-size: 22px; }
+    .visit-atlas { position: relative; margin-bottom: 20px; }
+    #visit-viewport { aspect-ratio: 2; overflow: auto; scrollbar-width: none; }
+    #visit-viewport::-webkit-scrollbar { display: none; }
+    .visit-zoom { position: absolute; right: 4px; bottom: 4px; display: flex; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 6px #0003; }
+    .visit-zoom button { width: 36px; height: 36px; padding: 0; border: none; background: #fff; color: #343434; font: 22px Arial, sans-serif; }
+    body.dark-mode .visit-zoom button { background: #29273e; color: #ffe6f8; }
+    #visitors .visit-zoom button:disabled { cursor: default; color: #929292; }
+    .visit-zoom button:focus-visible { outline-offset: -3px; }
+    #visit-map { display: block; width: 100%; fill: #d1d1d1; stroke: #fcfaf7; stroke-width: 1; stroke-linejoin: round; }
+    body.dark-mode #visit-map { fill: #55565c; stroke: #161528; }
+    #visit-map .visited { fill: #158478; }
+    body.dark-mode #visit-map .visited { fill: #35d5bc; }
+    #visit-map { cursor: default; user-select: none; }
+    #visit-map.zoomed { cursor: grab; }
+    #visit-map.zoomed:active { cursor: grabbing; }
+    #visit-map path { vector-effect: non-scaling-stroke; stroke-width: .5; }
+    #visit-map .active { stroke: #a43f70; stroke-width: 1.4; }
+    #visit-tip { position: absolute; pointer-events: none; border-radius: 6px; color: white; background: #262337; padding: 5px 10px; font-size: .86rem; max-width: 85%; }
+    #visitors p { margin: 8px auto; font-size: .86rem; line-height: 1.4; }
+    #visitors #visit-status {
+      display: grid;
+      align-items: center;
+      height: 2.8em;
+      margin: 0;
+      overflow: auto;
+    }
+    @media (max-width: 480px) {
+      #visitors #visit-status { height: 4.2em; }
+    }
+    #visit-pin { font-family: inherit; font-size: .9rem; border-radius: 6px; padding: 10px 18px; background: #80516b; color: white; border: none; }
+    #visit-pin:disabled { opacity: .55; cursor: default; }
     .find-me-card {
       box-sizing: border-box;
       width: 100%;
@@ -820,6 +880,7 @@
               <div id="wechat-qr" popover>
                 <img src="assets/pics/wechat_qr.jpg" alt="WeChat QR code" width="1188" height="1228" loading="lazy">
               </div>
+              <button type="button" id="visit-open" aria-haspopup="dialog"></button>
             </div>
           </div>
         </section>
@@ -827,8 +888,28 @@
     </div>
   </header>
 
+  <dialog id="visitors" aria-labelledby="visit-title">
+    <button id="visit-close" type="button">×</button>
+    <h2 id="visit-title"></h2>
+    <div class="visit-atlas">
+      <div id="visit-viewport">
+        <svg id="visit-map" viewBox="0 0 1800 900" role="group" aria-labelledby="visit-title"></svg>
+      </div>
+      <div class="visit-zoom">
+        <button type="button" id="visit-minus" aria-label="Zoom out" disabled>−</button>
+        <button type="button" id="visit-plus" aria-label="Zoom in">+</button>
+      </div>
+      <div id="visit-tip" hidden></div>
+    </div>
+    <div class="visit-actions">
+      <button type="button" id="visit-detect" aria-describedby="visit-note"></button>
+      <button type="button" id="visit-pin" aria-describedby="visit-status" hidden></button>
+    </div>
+    <p id="visit-status" role="status"></p>
+    <p id="visit-note"></p>
+  </dialog>
   <footer class="site-footer">
-    © Zhihao Yao · <span id="codex-credit">Built with Codex</span> · <span id="icon-credit">Icons by</span> <a href="https://icons8.com/">Icons8</a>
+    © Zhihao Yao · <span id="codex-credit">Built with Codex</span> · <span id="icon-credit">Icons by</span> <a href="https://icons8.com/" target="_blank" rel="noopener noreferrer">Icons8</a>
   </footer>
 
   <!-- Other Function Section -->
@@ -1099,10 +1180,12 @@
       updateMoodWidget();
     });
 
+    const restUrl = 'https://bvdjchecrbsjhbnvisgc.supabase.co/rest/v1/';
+    const apikey = 'sb_publishable_vJ7hm706JhCs4cmvZkW8dg_F9-fvUAm';
     async function submitEntry(table, entry) {
-      const response = await fetch('https://bvdjchecrbsjhbnvisgc.supabase.co/rest/v1/' + table, {
+      const response = await fetch(restUrl + table, {
         method: 'POST',
-        headers: { apikey: 'sb_publishable_vJ7hm706JhCs4cmvZkW8dg_F9-fvUAm', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        headers: { apikey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify(entry)
       });
       if (!response.ok) throw new Error('Submission failed');
@@ -1297,6 +1380,8 @@
     }
     updateLanguage();
   </script>
+  <script src="assets/visitor-map.js"></script>
+  <script src="assets/visitors.js"></script>
 
 
 </body>
